@@ -1,110 +1,96 @@
-const perfis = [
-    {
-        id: 1,
-        nome: "Engenheiro de Sistemas",
-        categoria: "Construção",
-        descricao: "Transforma problemas em soluções. Gosta de construir, corrigir falhas e encontrar soluções práticas.",
-        recomendacao: "Atuar na manutenção de motores, reparo de estruturas do habitat e fabricação de equipamentos de suporte à vida.",
-        imagem: "docomentos/missao-aura/imagens/construtor.jpg"
-    },
-    {
-        id: 2,
-        nome: "Cientista Explorador",
-        categoria: "Investigação",
-        descricao: "Gosta de pesquisar, analisar evidências e descobrir como as coisas funcionam.",
-        recomendacao: "Liderar análises laboratoriais de amostras exógenas, estudo de fenômenos atmosféricos e biologia planetária.",
-        imagem: "imagens/perfil-2.jpg"
-    },
-    {
-        id: 3,
-        nome: "Explorador de Campo",
-        categoria: "Exploração",
-        descricao: "Gosta de descobrir lugares, experimentar alternativas e lidar com situações novas.",
-        recomendacao: "Comandar missões de reconhecimento em solo, mapeamento geográfico e incursões em terrenos desconhecidos.",
-        imagem: "imagens/perfil-3.jpg"
-    },
-    {
-        id: 4,
-        nome: "Estrategista da Missão",
-        categoria: "Planejamento",
-        descricao: "Gosta de organizar informações, coordenar pessoas e decidir os próximos passos.",
-        recomendacao: "Gerenciar protocolos de segurança, alocação de recursos da colônia e coordenação tática da tripulação.",
-        imagem: "imagens/perfil-4.jpg"
-    }
-];
+let senhaSecreta = Math.floor(Math.random() * 50) + 1;
+let tentativas = 0;
+let limiteTentativas = 7;
 
-const quizForm = document.getElementById('quiz-form');
-const resultadoContainer = document.getElementById('resultado-container');
-const btnRefazer = document.getElementById('btn-refazer');
+function tentarAbrir() {
+  let campo = document.getElementById("campo-numero");
+  let mensagem = document.getElementById("mensagem");
+  let infoTentativas = document.getElementById("info-tentativas");
+  let chute = Number(campo.value);
 
-quizForm.addEventListener('submit', function(event) {
-    event.preventDefault();
+  // Não deixa digitar menor que 1 ou maior que 50
+  if (campo.value === "" || chute < 1 || chute > 50) {
+    mensagem.innerText = "Digite um número entre 1 e 50!";
+    mensagem.style.color = "#ffc107";
+    campo.value = "";
+    return;
+  }
 
-    const nome = document.getElementById('nome').value.trim();
-    const dataNascimentoStr = document.getElementById('data-nascimento').value;
+  tentativas++;
+  let restantes = limiteTentativas - tentativas;
+  infoTentativas.innerText = "Tentativas restantes: " + restantes;
 
-    if (!dataNascimentoStr) {
-        alert("Por favor, informe sua data de nascimento.");
-        return;
-    }
+  // Alerta quando faltam 2 tentativas
+  if (restantes <= 2 && restantes > 0) {
+    infoTentativas.classList.add("alerta");
+  }
 
-    const dataNascimento = new Date(dataNascimentoStr + "T00:00:00");
-    const hoje = new Date();
+  // Acertou a senha
+  if (chute === senhaSecreta) {
+    mensagem.innerText = "Senha correta!";
+    mensagem.style.color = "#28a745";
 
-    if (dataNascimento > hoje) {
-        alert("A data de nascimento não pode estar no futuro!");
-        return;
-    }
+    // Troca imagem, cor e anima o cofre
+    let img = document.getElementById("imagem-cofre");
+    img.src = "imagens/cofre-aberto.png";
+    img.classList.add("girar");
+    document.getElementById("caixa").classList.add("aberto");
 
-    let idade = hoje.getFullYear() - dataNascimento.getFullYear();
-    const mesAtual = hoje.getMonth();
-    const diaAtual = hoje.getDate();
-    const mesNasc = dataNascimento.getMonth();
-    const diaNasc = dataNascimento.getDate();
+    // Mostra a caixa suspensa (overview)
+    document.getElementById("titulo-overview").innerText = "Cofre desbloqueado!";
+    document.getElementById("texto-overview").innerText = "Você acertou em " + tentativas + " tentativa(s).";
+    document.getElementById("overview").style.display = "flex";
 
-    if (mesAtual < mesNasc || (mesAtual === mesNasc && diaAtual < diaNasc)) {
-        idade--;
-    }
+    travarJogo();
+    return;
+  }
 
-    const p1 = parseInt(document.querySelector('input[name="p1"]:checked').value);
-    const p2 = parseInt(document.querySelector('input[name="p2"]:checked').value);
-    const p3 = parseInt(document.querySelector('input[name="p3"]:checked').value);
-    const p4 = parseInt(document.querySelector('input[name="p4"]:checked').value);
+  // Acabaram as 7 tentativas
+  if (restantes === 0) {
+    mensagem.innerText = "Suas tentativas acabaram! A senha era " + senhaSecreta + ".";
+    mensagem.style.color = "#dc3545";
+    travarJogo();
+    return;
+  }
 
-    const contagem = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    contagem[p1]++;
-    contagem[p2]++;
-    contagem[p3]++;
-    contagem[p4]++;
+  // Dicas de maior ou menor
+  if (senhaSecreta > chute) {
+    mensagem.innerText = "A senha é maior!";
+    mensagem.style.color = "#ffffff";
+  } else {
+    mensagem.innerText = "A senha é menor!";
+    mensagem.style.color = "#ffffff";
+  }
 
-    let perfilVencedorId = 1;
-    let maiorPontuacao = -1;
+  campo.value = "";
+  campo.focus();
+}
 
-    for (let id in contagem) {
-        if (contagem[id] > maiorPontuacao) {
-            maiorPontuacao = contagem[id];
-            perfilVencedorId = parseInt(id);
-        }
-    }
+function travarJogo() {
+  document.getElementById("campo-numero").disabled = true;
+  document.getElementById("btn-abrir").disabled = true;
+}
 
-    const perfilSelecionado = perfis.find(p => p.id === perfilVencedorId);
+function reiniciarJogo() {
+  senhaSecreta = Math.floor(Math.random() * 50) + 1;
+  tentativas = 0;
 
-    document.getElementById('res-nome').textContent = nome;
-    document.getElementById('res-idade').textContent = idade;
-    document.getElementById('res-perfil').textContent = perfilSelecionado.nome;
-    document.getElementById('res-categoria').textContent = perfilSelecionado.categoria;
-    document.getElementById('res-descricao').textContent = perfilSelecionado.descricao;
-    document.getElementById('res-recomendacao').textContent = perfilSelecionado.recomendacao;
-    document.getElementById('perfil-img').src = perfilSelecionado.imagem;
-    document.getElementById('perfil-img').alt = perfilSelecionado.nome;
+  let campo = document.getElementById("campo-numero");
+  campo.value = "";
+  campo.disabled = false;
 
-    quizForm.classList.add('hidden');
-    resultadoContainer.classList.remove('hidden');
-});
+  document.getElementById("btn-abrir").disabled = false;
+  document.getElementById("mensagem").innerText = "Digite um número para começar.";
+  document.getElementById("mensagem").style.color = "#ffffff";
 
-btnRefazer.addEventListener('click', function() {
-    quizForm.reset();
-    resultadoContainer.classList.add('hidden');
-    quizForm.classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+  let infoTentativas = document.getElementById("info-tentativas");
+  infoTentativas.innerText = "Tentativas restantes: 7";
+  infoTentativas.classList.remove("alerta");
+
+  let img = document.getElementById("imagem-cofre");
+  img.src = "imagens/cofre-fechado.png";
+  img.classList.remove("girar");
+
+  document.getElementById("caixa").classList.remove("aberto");
+  document.getElementById("overview").style.display = "none";
+}
